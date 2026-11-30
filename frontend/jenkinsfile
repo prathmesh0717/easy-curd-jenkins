@@ -15,7 +15,7 @@ pipeline {
             steps {
                 sh '''
                     docker build --no-cache \
-                    -t prathmesh72/frontend:latest \
+                    -t prathmesh72/easycurd-frontend:latest \
                     ./frontend
                 '''
             }
@@ -37,7 +37,7 @@ pipeline {
                             -u "$USERNAME" \
                             --password-stdin
 
-                        docker push prathmesh72/frontend:latest
+                        docker push prathmesh72/easycurd-frontend:latest
                     '''
                 }
             }
@@ -51,7 +51,7 @@ pipeline {
                     docker run -d \
                         --name frontend \
                         -p 80:80 \
-                        prathmesh72/frontend:latest
+                        prathmesh72/easycurd-frontend:latest
                 '''
             }
         }
@@ -74,7 +74,7 @@ pipeline {
                         echo "=== Update kubeconfig ==="
                         aws eks update-kubeconfig \
                             --region us-east-1 \
-                            --name pk-cluster
+                            --name prod-eks-cluster
 
                         echo "=== Nodes ==="
                         kubectl get nodes
