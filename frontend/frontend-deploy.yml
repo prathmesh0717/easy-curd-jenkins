@@ -17,6 +17,6 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: prathmesh72/frontend:latest
+          image: prathmesh72/easycurd-frontend:latest
           ports:
             - containerPort: 80
