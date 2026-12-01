@@ -7,6 +7,6 @@ metadata:
 spec:
   containers:
     - name: backend
-      image: prathmesh72/easycurd-backend:latest
+      image: prathmesh72/backend:v1
       ports:
         - containerPort: 80
