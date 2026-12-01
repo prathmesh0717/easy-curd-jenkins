@@ -15,7 +15,7 @@ pipeline {
             steps {
                 sh '''
                     docker build --no-cache \
-                    -t prathmesh72/easycurd-frontend:latest \
+                    -t prathmesh72/frontend:v1 \
                     ./frontend
                 '''
             }
@@ -37,7 +37,7 @@ pipeline {
                             -u "$USERNAME" \
                             --password-stdin
 
-                        docker push prathmesh72/easycurd-frontend:latest
+                        docker push prathmesh72/frontend:v1
                     '''
                 }
             }
@@ -51,7 +51,7 @@ pipeline {
                     docker run -d \
                         --name frontend \
                         -p 80:80 \
-                        prathmesh72/easycurd-frontend:latest
+                        prathmesh72/frontend:v1
                 '''
             }
         }
