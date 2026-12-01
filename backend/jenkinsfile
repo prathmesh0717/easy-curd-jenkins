@@ -15,7 +15,7 @@ pipeline {
             steps {
                 sh '''
                     docker build --no-cache \
-                    -t prathmesh72/backend:latest \
+                    -t prathmesh72/backend:v1 \
                     ./backend
                 '''
             }
@@ -37,7 +37,7 @@ pipeline {
                             -u "$USERNAME" \
                             --password-stdin
 
-                        docker push prathmesh72/backend:latest
+                        docker push prathmesh72/backend:v1
                     '''
                 }
             }
@@ -61,7 +61,7 @@ pipeline {
                         echo "=== Update kubeconfig ==="
                         aws eks update-kubeconfig \
                             --region us-east-1 \
-                            --name pk-cluster
+                            --name prod-eks-cluster
 
                         echo "=== Nodes ==="
                         kubectl get nodes
