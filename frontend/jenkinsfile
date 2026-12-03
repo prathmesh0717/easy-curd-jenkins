@@ -1,6 +1,5 @@
-
 pipeline {
-    agent {label 'dev'}
+    agent { label 'dev' }
 
     stages {
 
@@ -42,8 +41,7 @@ pipeline {
                 }
             }
         }
-
-        stage('Run Frontend Container') {
+         stage('Run Frontend Container') {
             steps {
                 sh '''
                     docker rm -f frontend || true
@@ -76,21 +74,49 @@ pipeline {
                             --region us-east-1 \
                             --name dev-eks-cluster
 
-                        echo "=== Nodes ==="
+                        echo "=== Kubernetes Nodes ==="
                         kubectl get nodes
+
+                        echo "=== Create Namespace ==="
+                        kubectl apply -f frontend/namespace.yaml
 
                         echo "=== Deploy Frontend ==="
                         kubectl apply -f frontend/frontend-deploy.yml
                         kubectl apply -f frontend/frontend-svc.yml
+                        kubectl apply -f frontend/frontend-hpa.yml
 
-                        echo "=== Pods ==="
-                        kubectl get pods
+                        echo "=== Restart Frontend Deployment ==="
+                        kubectl rollout restart deployment/frontend \
+                            -n studentapp
 
-                        echo "=== Services ==="
-                        kubectl get svc
+                        echo "=== Wait for Rollout ==="
+                        kubectl rollout status deployment/frontend \
+                            -n studentapp --timeout=180s
+
+                        echo "=== Frontend Pods ==="
+                        kubectl get pods -n studentapp
+
+                        echo "=== Frontend Deployment ==="
+                        kubectl get deployment frontend -n studentapp
+
+                        echo "=== Frontend Service ==="
+                        kubectl get svc frontend-svc -n studentapp
+
+                        echo "=== Frontend HPA ==="
+                        kubectl get hpa frontend-hpa -n studentapp
                     '''
                 }
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Frontend deployed successfully!'
+        }
+
+        failure {
+            echo 'Frontend pipeline failed.'
         }
     }
 }
