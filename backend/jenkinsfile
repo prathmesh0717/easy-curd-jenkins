@@ -1,6 +1,5 @@
-
 pipeline {
-    agent{label 'dev'}
+    agent { label 'dev' }
 
     stages {
 
@@ -15,7 +14,7 @@ pipeline {
             steps {
                 sh '''
                     docker build --no-cache \
-                    -t prathmesh72/backend:v1 \
+                    -t prathmesh72/backend:v2 \
                     ./backend
                 '''
             }
@@ -37,7 +36,7 @@ pipeline {
                             -u "$USERNAME" \
                             --password-stdin
 
-                        docker push prathmesh72/backend:v1
+                        docker push prathmesh72/backend:v2
                     '''
                 }
             }
@@ -61,32 +60,34 @@ pipeline {
                         echo "=== Update kubeconfig ==="
                         aws eks update-kubeconfig \
                             --region us-east-1 \
-                            --name prod-eks-cluster
+                            --name dev-eks-cluster
 
                         echo "=== Nodes ==="
                         kubectl get nodes
 
+                        echo "=== Create Namespace ==="
+                        kubectl apply -f backend/namespace.yaml
+
+                        echo "=== Apply Backend ConfigMap & Secret ==="
+                        kubectl apply -f backend/configmap.yaml
+                        kubectl apply -f backend/secret.yaml
+
                         echo "=== Deploy Backend ==="
-                        kubectl delete pod backend \
-                            --ignore-not-found=true
-
-                        kubectl apply -f backend/backend-pod.yaml
+                        kubectl apply -f backend/backend-deploy.yaml
                         kubectl apply -f backend/backend-svc.yaml
+                        kubectl apply -f backend/backend-hpa.yaml
 
-                        echo "=== Wait for Pod ==="
-                        kubectl wait \
-                            --for=condition=Ready \
-                            pod/backend \
-                            --timeout=180s
+                        echo "=== Wait for Backend Rollout ==="
+                        kubectl rollout status deployment/backend \
+                            -n studentapp --timeout=180s
 
-                        echo "=== Pods ==="
-                        kubectl get pods
-
-                        echo "=== Services ==="
-                        kubectl get svc
+                        echo "=== Backend Resources ==="
+                        kubectl get all -n studentapp
+                        kubectl get hpa -n studentapp
                     '''
                 }
             }
         }
     }
 }
+
