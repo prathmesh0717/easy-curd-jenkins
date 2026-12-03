@@ -83,15 +83,9 @@ resource "aws_security_group" "var_sg" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  ingress {
+  egress {
     from_port   = var.sg_ports[5]
     to_port     = var.sg_ports[5]
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-  egress {
-    from_port   = var.sg_ports[6]
-    to_port     = var.sg_ports[6]
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -104,15 +98,23 @@ resource "aws_instance" "vm-1" {
   vpc_security_group_ids = [aws_security_group.var_sg.id]
   user_data              = file("${path.module}/install_tools.sh")
 
+  iam_instance_profile        = aws_iam_instance_profile.jenkins.name
+  user_data_replace_on_change = true
+
+  depends_on = [
+    aws_iam_role_policy.jenkins_ssm,
+    aws_route_table_association.RT
+  ]
+
   tags = {
     Name = var.instance_tags.Name
   }
+
   root_block_device {
     volume_size = 30
     volume_type = "gp3"
   }
 }
-
 resource "aws_instance" "vm-2" {
   ami                    = data.aws_ami.os_image.id
   instance_type          = var.instance_type
@@ -129,4 +131,33 @@ resource "aws_instance" "vm-2" {
     volume_size = 30
     volume_type = "gp3"
   }
+}
+resource "aws_iam_role" "jenkins" {
+  name = "jenkins-ec2-role"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "ec2.amazonaws.com" }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "jenkins_ssm" {
+  name = "jenkins-put-password"
+  role = aws_iam_role.jenkins.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "ssm:PutParameter"
+      Resource = "arn:aws:ssm:us-east-1:*:parameter/jenkins/*"
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "jenkins" {
+  name = "jenkins-ec2-profile"
+  role = aws_iam_role.jenkins.name
 }
