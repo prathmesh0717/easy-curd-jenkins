@@ -7,6 +7,6 @@ metadata:
 spec:
   containers:
     - name: backend
-      image: prathmesh72/backend:v1
+      image: prathmesh72/backend:v2
       ports:
         - containerPort: 80
