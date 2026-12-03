@@ -5,6 +5,6 @@ metadata:
   namespace: studentapp
 data:
   SERVER_PORT: "8080"
-  SPRING_DATASOURCE_URL: "jdbc:mariadb://dev-mysql.ci76ukqo0euz.us-east-1.rds.amazonaws.com:3306/student_db?sslMode=trust"
+  SPRING_DATASOURCE_URL: "jdbc:mariadb://dev-mariadb.ci76ukqo0euz.us-east-1.rds.amazonaws.com:3306/student_db?sslMode=trust"
   SPRING_JPA_HIBERNATE_DDL_AUTO: "update"
   SPRING_JPA_SHOW_SQL: "true"
