@@ -172,3 +172,13 @@ resource "aws_eks_node_group" "node_group_2" {
     aws_iam_role_policy_attachment.example-AmazonEC2ContainerRegistryReadOnly
   ]
 }
+# Allow kubectl (EC2) -> EKS API on 443
+
+resource "aws_vpc_security_group_ingress_rule" "eks_api_from_ec2" {
+  security_group_id            = aws_eks_cluster.dev.vpc_config[0].cluster_security_group_id
+  referenced_security_group_id = aws_security_group.var_sg.id # change to your EC2 SG name
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "kubectl access from EC2"
+}
